@@ -353,7 +353,7 @@ public class KromovoxTitle : MonoBehaviour
         if (am == null) return Time.unscaledTime;
 
         beatLen = Mathf.Max(0.05f, am.BeatLength);
-        return AudioAvancando(am) ? am.MusicTime : Time.unscaledTime;
+        return am.Clock;   // sempre anda, mesmo com o áudio travado no WebGL
     }
 
     /// <summary>

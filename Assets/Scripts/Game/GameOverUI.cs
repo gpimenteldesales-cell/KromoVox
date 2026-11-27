@@ -31,7 +31,7 @@ public class GameOverUI : MonoBehaviour
     public GameObject painelGameOver;
 
     [Tooltip("Nome exato da cena do menu")]
-    public string nomeCenaMenu = "Menu";
+    public string nomeCenaMenu = "MainMenu";
 
     [Header("Textos")]
     [Tooltip("Espacos viram quebra de linha no titulo (GAME OVER fica em duas linhas, como o menu).")]
@@ -153,6 +153,13 @@ public class GameOverUI : MonoBehaviour
             GameManager.Instance.ReiniciarJogo();
     }
 
+    /// <summary>Devolve a selecao ao TRY AGAIN (usado pelo Leaderboard ao terminar de digitar as iniciais).</summary>
+    public void SelecionarTentar()
+    {
+        if (btnTentar != null && grupo != null && grupo.alpha > 0.01f)
+            Selecionar(btnTentar.botao.gameObject);
+    }
+
     public void IrParaMenu()
     {
         SceneManager.LoadScene(nomeCenaMenu);
@@ -173,9 +180,8 @@ public class GameOverUI : MonoBehaviour
 
         // Ritmo da musica (ou relogio interno se nao houver audio).
         AudioManager am = AudioManager.Instance;
-        bool temMusica = am != null && am.IsPlaying;
         float beatLen = am != null ? Mathf.Max(0.05f, am.BeatLength) : 0.8f;
-        float relogio = temMusica ? am.MusicTime : Time.unscaledTime;
+        float relogio = am != null ? am.Clock : Time.unscaledTime;
 
         float pulso = 0f;
         if (pulsarNaBatida)

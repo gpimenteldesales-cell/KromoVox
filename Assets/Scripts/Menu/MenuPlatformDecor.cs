@@ -44,8 +44,6 @@ public class MenuPlatformDecor : MonoBehaviour
 
     // Detecção de áudio travado (WebGL antes do primeiro clique).
     private bool audioAvancando;
-    private float ultimoNormalizado = -1f;
-    private float tempoSemAvanco;
 
     private void Awake()
     {
@@ -117,7 +115,7 @@ public class MenuPlatformDecor : MonoBehaviour
         rotationPivot.localRotation = rotacaoBase * Quaternion.AngleAxis(angulo, Vector3.up);
 
         // 2) Cores: pela batida quando o áudio realmente avança; senão, pelo timer.
-        audioAvancando = AudioRealmenteAvancando(am);
+        audioAvancando = am != null && am.ClockRunning;
 
         if (audioAvancando)
         {
@@ -135,33 +133,6 @@ public class MenuPlatformDecor : MonoBehaviour
 
         if (transicionando)
             AtualizarTransicao();
-    }
-
-    /// <summary>
-    /// True só se a música está tocando E o relógio dela está de fato andando.
-    /// Cobre o caso do WebGL: isPlaying = true, mas o tempo do áudio parado
-    /// até o jogador interagir com a página.
-    /// </summary>
-    private bool AudioRealmenteAvancando(AudioManager am)
-    {
-        if (am == null || !am.IsPlaying)
-        {
-            ultimoNormalizado = -1f;
-            tempoSemAvanco = 0f;
-            return false;
-        }
-
-        float n = am.Normalized;
-
-        if (Mathf.Abs(n - ultimoNormalizado) > 0.00001f)
-        {
-            ultimoNormalizado = n;
-            tempoSemAvanco = 0f;
-            return true;
-        }
-
-        tempoSemAvanco += Time.unscaledDeltaTime;
-        return tempoSemAvanco < 0.5f;
     }
 
     private void SortearNovasCores()
